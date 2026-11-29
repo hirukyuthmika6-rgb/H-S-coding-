@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Hiruk Software</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e31;--panel2:#1d2940;--line:#33415d;--text:#f3f6ff;--muted:#a9b6cc;--mint:#73e2c1;--blue:#9bb7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#233b61 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{width:min(900px,100%);margin:auto;padding:26px 16px 44px}.head{display:flex;align-items:center;gap:14px;margin:10px 0 23px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,var(--mint),var(--blue));color:#101a2b;font-size:25px;font-weight:900}.head h1{font-size:clamp(25px,5vw,35px);letter-spacing:-.8px;margin:0}.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.card{background:linear-gradient(150deg,#18243a,#111a2b);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,25px);box-shadow:0 18px 55px #0004}
+.intro{color:var(--muted);font-size:14px;margin:-5px 0 18px}.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.type{background:#0c1526;border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--text);text-align:left;cursor:pointer}.type strong{display:block;font-size:14px}.type span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.type.active{border-color:var(--mint);box-shadow:0 0 0 1px #73e2c155;background:#14283a}
+label{display:block;font-size:14px;font-weight:750;margin:17px 0 8px}textarea{width:100%;min-height:140px;resize:vertical;background:#0a1323;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:16px/1.65 system-ui,sans-serif;outline:none}textarea:focus{border-color:var(--blue)}textarea::placeholder{color:#74849e}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.btn{border:1px solid var(--line);border-radius:12px;padding:12px 17px;background:var(--panel2);color:var(--text);font-weight:750;font-size:14px;cursor:pointer}.btn.primary{background:var(--mint);border-color:transparent;color:#092019}.btn.decode{background:var(--blue);border-color:transparent;color:#101a32}.btn:active,.type:active{transform:scale(.99)}.resulttop{display:flex;align-items:center;justify-content:space-between;gap:10px}.resulttop label{margin:0 0 8px}.small{padding:8px 12px;font-size:13px}.status{min-height:23px;color:var(--mint);font-size:13px;margin-top:9px}.note{color:var(--muted);font-size:12px;margin:13px 2px 0}.footer{text-align:center;color:var(--muted);font-size:13px;margin:17px 0 0}
+@media(max-width:520px){main{padding:17px 12px 32px}.types{grid-template-columns:1fr 1fr}.buttons .btn{flex:1}.card{border-radius:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div class="logo">HS</div><div><h1>Hiruk Software</h1><p>Encode and Decode your messages</p></div></header>
+<section class="card">
+<p class="intro">Choose a code type, enter your message, then press Encode or Decode.</p>
+<div class="types" id="types">
+<button class="type active" data-type="symbols"><strong>Symbol Code</strong><span>@ # $ % &amp; * ...</span></button>
+<button class="type" data-type="emoji"><strong>Emoji Code</strong><span>🐜 🐝 🐱 🐶 ...</span></button>
+<button class="type" data-type="morse"><strong>Morse Code</strong><span>Dots and dashes</span></button>
+<button class="type" data-type="numbers"><strong>Number Code</strong><span>A=1 to Z=26</span></button>
+<button class="type" data-type="reverse"><strong>Reverse Number</strong><span>A=26 to Z=1</span></button>
+</div>
+<label for="input">Your message / code</label>
+<textarea id="input" placeholder="Type or paste your message or code here..." spellcheck="false"></textarea>
+<div class="buttons">
+<button class="btn primary" id="encode" type="button">Encode</button>
+<button class="btn decode" id="decode" type="button">Decode</button>
+<button class="btn" id="clear" type="button">Clear</button>
+</div>
+<div class="resulttop"><label for="output">Result</label><button class="btn small" id="copy" type="button">Copy result</button></div>
+<textarea id="output" readonly placeholder="Your encoded or decoded message will appear here..."></textarea>
+<div class="status" id="status" aria-live="polite"></div>
+<p class="note">Spaces between words are kept. Unknown characters are left unchanged. For best results, decode using the same code type that was used to encode.</p>
+</section>
+<p class="footer">© Hiruk Software</p>
+</main>
+<script>
+const symbolMap={
+ A:"@",B:"#",C:"$",D:"%",E:"&",F:"*",G:"!",H:"?",I:"~",J:"^",K:"+",L:"=",M:"<",N:">",O:"/",P:"\\",Q:"|",R:":",S:";",T:".",U:",",V:"_",W:"-",X:"(",Y:")",Z:"["
+};
+const emojiMap={
+ A:"🐜",B:"🐝",C:"🐱",D:"🐶",E:"🐘",F:"🐸",G:"🦒",H:"🐴",I:"🦔",J:"🦘",K:"🐨",L:"🦁",M:"🐵",N:"🐔",O:"🦉",P:"🐧",Q:"🦋",R:"🐰",S:"🐍",T:"🐢",U:"🦄",V:"🦅",W:"🐳",X:"🦊",Y:"🐥",Z:"🦓"
+};
+const morseMap={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."};
+const reverse=(obj)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[v,k]));
+const maps={symbols:symbolMap,emoji:emojiMap,morse:morseMap};
+let selected="symbols";
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".type").forEach(btn=>btn.addEventListener("click",()=>{
+ selected=btn.dataset.type;
+ document.querySelectorAll(".type").forEach(b=>b.classList.toggle("active",b===btn));
+ $("status").textContent="Selected "+btn.querySelector("strong").textContent+".";
+}));
+function encode(text){
+ if(selected==="numbers"||selected==="reverse"){
+  return [...text.toUpperCase()].map(ch=>{
+   if(ch===" ")return "/";
+   if(ch>="A"&&ch<="Z"){let n=ch.charCodeAt(0)-64;return String(selected==="reverse"?27-n:n);}
+   return ch;
+  }).join(" ");
+ }
+ const map=maps[selected];
+ return [...text].map(ch=>{
+  if(ch===" ")return "/";
+  const upper=ch.toUpperCase();
+  return map[upper]??ch;
+ }).join(selected==="emoji"?"":" ");
+}
+function decode(text){
+ if(selected==="numbers"||selected==="reverse"){
+  return text.trim().split(/\s+/).map(tok=>{
+   if(tok==="/")return " ";
+   if(/^\d{1,2}$/.test(tok)){let n=Number(tok);if(n>=1&&n<=26)return String.fromCharCode(64+(selected==="reverse"?27-n:n));}
+   return tok;
+  }).join("").replace(/ {2,}/g," ");
+ }
+ const rev=reverse(maps[selected]);
+ if(selected==="emoji"){
+  // Match longest emoji tokens while preserving spaces and unknown text.
+  const tokens=Object.keys(rev).sort((a,b)=>b.length-a.length);
+  let out="",i=0;
+  while(i<text.length){
+   if(text[i]===" "){out+=" ";i++;continue;}
+   if(text[i]==="/"){out+=" ";i++;continue;}
+   let found=tokens.find(token=>text.startsWith(token,i));
+   if(found){out+=rev[found];i+=found.length;}else{out+=text[i];i++;}
+  }
+  return out;
+ }
+ // Symbol and Morse formats use spaces between encoded letters and / between words.
+ return text.split(/\s*\/\s*/).map(word=>word.trim().split(/\s+/).map(token=>rev[token]??token).join("")).join(" ");
+}
+$("encode").addEventListener("click",()=>{$("output").value=encode($("input").value);$("status").textContent=$("input").value?"Message encoded.":"Please enter a message first.";});
+$("decode").addEventListener("click",()=>{$("output").value=decode($("input").value);$("status").textContent=$("input").value?"Message decoded.":"Please enter a code first.";});
+$("clear").addEventListener("click",()=>{$("input").value="";$("output").value="";$("status").textContent="Cleared.";});
+$("copy").addEventListener("click",async()=>{
+ const value=$("output").value;if(!value){$("status").textContent="No result to copy.";return;}
+ try{await navigator.clipboard.writeText(value);$("status").textContent="Result copied.";}
+ catch(e){$("output").select();document.execCommand("copy");$("status").textContent="Result copied.";}
+});
+</script>
+</body>
+</html>
